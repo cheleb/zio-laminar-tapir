@@ -7,7 +7,7 @@ object Dependencies {
     val laminar = "17.2.1"
     val logbackClassic = "1.6.8"
     val webawesome = "3.14.1"
-    val tapir = "1.14.1"
+    val tapir = "1.14.2"
     val sttp = "4.1.3"
     val sttpModelCore = "1.9.0"
     val zio = "2.1.27"
