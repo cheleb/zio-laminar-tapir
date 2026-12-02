@@ -25,6 +25,20 @@ inThisBuild(
       else localStaging.value
     },
     versionScheme := Some("early-semver"),
+    // Semver enforcement (sbt-version-policy + MiMa), checked against the
+    // previous release tag. Declare the intended compatibility level of the
+    // next release here, and reset it to BinaryAndSourceCompatible after each
+    // release:
+    //  - BinaryAndSourceCompatible => next release is a patch (x.y.Z)
+    //  - BinaryCompatible          => next release is a minor (x.Y.0)
+    //  - None                      => next release is a major (X.0.0)
+    versionPolicyIntention := Compatibility.BinaryAndSourceCompatible,
+    // Ignore snapshot versions of inter-module dependencies (core -> shared...)
+    versionPolicyIgnoredInternalDependencyVersions := Some(
+      "^\\d+\\.\\d+\\.\\d+\\+\\d+".r
+    ),
+    // Tapir does not publish a versionScheme (defaults to strict PVP).
+    libraryDependencySchemes += "com.softwaremill.sttp.tapir" % "*" % VersionScheme.EarlySemVer,
     scmInfo := Some(
       ScmInfo(
         url("https://github.com/cheleb/zio-laminar-tapir/"),
