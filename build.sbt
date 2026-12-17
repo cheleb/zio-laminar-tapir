@@ -32,7 +32,7 @@ inThisBuild(
     //  - BinaryAndSourceCompatible => next release is a patch (x.y.Z)
     //  - BinaryCompatible          => next release is a minor (x.Y.0)
     //  - None                      => next release is a major (X.0.0)
-    versionPolicyIntention := Compatibility.BinaryAndSourceCompatible,
+    versionPolicyIntention := Compatibility.BinaryCompatible,
     // Ignore snapshot versions of inter-module dependencies (core -> shared...)
     versionPolicyIgnoredInternalDependencyVersions := Some(
       "^\\d+\\.\\d+\\.\\d+\\+\\d+".r
