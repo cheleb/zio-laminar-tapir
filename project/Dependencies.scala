@@ -5,10 +5,10 @@ import org.portablescala.sbtplatformdeps.PlatformDepsPlugin.autoImport._
 object Dependencies {
   object Versions {
     val laminar = "17.2.1"
-    val logbackClassic = "1.6.9"
+    val logbackClassic = "1.6.10"
     val webawesome = "3.14.1"
-    val tapir = "1.14.4"
-    val sttp = "4.1.6"
+    val tapir = "1.14.5"
+    val sttp = "4.2.0"
     val sttpModelCore = "1.9.2"
     val zio = "2.1.28"
     val zioPrelude = "1.0.0-RC49"
