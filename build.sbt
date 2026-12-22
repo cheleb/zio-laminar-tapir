@@ -39,6 +39,9 @@ inThisBuild(
     ),
     // Tapir does not publish a versionScheme (defaults to strict PVP).
     libraryDependencySchemes += "com.softwaremill.sttp.tapir" % "*" % VersionScheme.EarlySemVer,
+    // sttp client4 only declares its versionScheme (early-semver) on core, not on
+    // the backend modules such as zio.
+    libraryDependencySchemes += "com.softwaremill.sttp.client4" % "*" % VersionScheme.EarlySemVer,
     scmInfo := Some(
       ScmInfo(
         url("https://github.com/cheleb/zio-laminar-tapir/"),
