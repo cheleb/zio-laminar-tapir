@@ -11,7 +11,7 @@ inThisBuild(
   List(
     scalaVersion := scala3,
     organization := "dev.cheleb",
-    homepage := Some(url("https://github.com/cheleb/")),
+    homepage := Some(uri("https://github.com/cheleb/")),
     scalacOptions ++= usedScalacOptions,
     fullstackJsModules := "examples",
     fullstackJsProject := exampleClient,
@@ -44,7 +44,7 @@ inThisBuild(
     libraryDependencySchemes += "com.softwaremill.sttp.client4" % "*" % VersionScheme.EarlySemVer,
     scmInfo := Some(
       ScmInfo(
-        url("https://github.com/cheleb/zio-laminar-tapir/"),
+        uri("https://github.com/cheleb/zio-laminar-tapir/"),
         "scm:git:git@github.com:cheleb/zio-laminar-tapir.git"
       )
     ),
@@ -53,13 +53,13 @@ inThisBuild(
         "cheleb",
         "Olivier NOUGUIER",
         "olivier.nouguier@gmail.com",
-        url("https://github.com/cheleb")
+        uri("https://github.com/cheleb")
       )
     ),
     startYear := Some(2023),
     licenses += (
       "Apache-2.0",
-      url(
+      uri(
         "http://www.apache.org/licenses/LICENSE-2.0"
       )
     ),
@@ -67,6 +67,12 @@ inThisBuild(
 
 //    wartremoverErrors ++= Warts.all
   )
+)
+
+// Set by sbt-git (via sbt-ghpages) but unused here: the version comes from sbt-dynver.
+Global / excludeLintKeys ++= Set(
+  git.gitDescribedVersion,
+  git.gitUncommittedChanges
 )
 
 lazy val root = project
