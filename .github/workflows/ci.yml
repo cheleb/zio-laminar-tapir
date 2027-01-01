@@ -30,6 +30,6 @@ jobs:
       - name: check binary/source compatibility (semver)
         run: sbt versionPolicyCheck
       - name: test
-        run: sbt test exampleServer/test
+        run: sbt "test; exampleServer/test"
       - name: build demo
         run: ./scripts/gh-pages.sh
