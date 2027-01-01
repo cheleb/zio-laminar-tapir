@@ -86,6 +86,14 @@ lazy val root = project
   .settings(
     publish / skip := true
   )
+  .enablePlugins(
+    SiteScaladocPlugin,
+    SitePreviewPlugin,
+    ScalaUnidocPlugin,
+    GhpagesPlugin
+  )
+  .settings(websiteSettings)
+  .settings(buildEnvSettings)
 
 lazy val docs = project // new documentation project
   .in(file("zio-laminar-tapir-docs")) // important: it must not be docs/
@@ -118,7 +126,9 @@ lazy val docs = project // new documentation project
   .settings(
     plantUMLSource := file("docs/_docs"),
     Compile / plantUMLTarget := "mdoc/_assets/images",
-    Compile / plantUMLFormats := Seq(PlantUMLPlugin.Formats.SVG)
+    Compile / plantUMLFormats := Seq(PlantUMLPlugin.Formats.SVG),
+    // sbt 2 requires generated resources to live in a managed directory.
+    Compile / managedResourceDirectories += mdocOut.value / "_assets" / "images"
   )
   .settings(
     libraryDependencies += "ch.qos.logback" % "logback-classic" % Versions.logbackClassic
@@ -173,12 +183,13 @@ lazy val shared = crossProject(JSPlatform, JVMPlatform)
   )
   .settings(
     libraryDependencies ++= Seq(
-      "dev.zio" %%% "zio" % Versions.zio,
-      "dev.zio" %%% "zio-prelude" % Versions.zioPrelude,
-      "com.softwaremill.sttp.model" %%% "core" % Versions.sttpModelCore
+      "dev.zio" %% "zio" % Versions.zio,
+      "dev.zio" %% "zio-prelude" % Versions.zioPrelude,
+      "com.softwaremill.sttp.model" %% "core" % Versions.sttpModelCore
     )
   )
   .settings(testingDependencies)
+  .jsSettings(jsVersionPolicySettings)
 
 lazy val sharedJvm = shared.jvm
 lazy val sharedJs = shared.js
@@ -195,6 +206,7 @@ lazy val core = crossProject(JSPlatform, JVMPlatform)
     coreDependencies
   )
   .settings(testingDependencies)
+  .jsSettings(jsVersionPolicySettings)
 
 lazy val coreJvm = core.jvm
 lazy val coreJs = core.js
@@ -228,10 +240,10 @@ lazy val exampleShared = crossProject(JSPlatform, JVMPlatform)
   )
   .settings(
     libraryDependencies ++= Seq(
-      "dev.zio" %%% "zio" % Versions.zio,
-      "com.softwaremill.sttp.model" %%% "core" % Versions.sttpModelCore,
-      "com.softwaremill.sttp.tapir" %%% "tapir-zio" % Versions.tapir,
-      "com.softwaremill.sttp.tapir" %%% "tapir-json-zio" % Versions.tapir
+      "dev.zio" %% "zio" % Versions.zio,
+      "com.softwaremill.sttp.model" %% "core" % Versions.sttpModelCore,
+      "com.softwaremill.sttp.tapir" %% "tapir-zio" % Versions.tapir,
+      "com.softwaremill.sttp.tapir" %% "tapir-json-zio" % Versions.tapir
     )
   )
 
@@ -266,13 +278,26 @@ lazy val exampleClient = scalajsExampleProject("client")
         .withModuleKind(ModuleKind.ESModule)
         .withSourceMap(false)
         .withModuleSplitStyle(ModuleSplitStyle.SmallestModules)
-    }
+    },
+    // sbt 2 links into <root>/target/out, from where Vite can not resolve the
+    // npm imports: keep the output next to examples/client/node_modules.
+    Compile / fastLinkJS / scalaJSLinkerOutputDirectory := baseDirectory.value / "target" / "client-fastopt",
+    Compile / fullLinkJS / scalaJSLinkerOutputDirectory := baseDirectory.value / "target" / "client-opt"
   )
   .settings(scalacOptions ++= usedScalacOptions)
   .dependsOn(coreJs, webawesome, exampleSharedJs)
   .settings(
     publish / skip := true
   )
+
+// sbt-version-policy 3.4.0 ignores the sbt 2 platform suffix (_sjs1), so it would
+// look up the JVM artifacts of the Scala.js modules, or none at all.
+// All modules are released together: take the previous version from the JVM side.
+lazy val jsVersionPolicySettings: Seq[Setting[?]] = Seq(
+  versionPolicyPreviousVersions := (LocalProject("sharedJVM") / versionPolicyPreviousVersions).value,
+  versionPolicyPreviousArtifacts := mimaPreviousArtifacts.value.toSeq
+    .map(m => m.withName(s"${m.name}_sjs1"))
+)
 
 def scalajsProject(projectId: String): Project =
   Project(
@@ -285,6 +310,7 @@ def scalajsProject(projectId: String): Project =
         "-scalajs"
       )
     )
+    .settings(jsVersionPolicySettings)
 
 /** Helper to create example projects with the same settings, but different base
   * directories.
@@ -307,7 +333,37 @@ def scalajsExampleProject(projectId: String): Project =
       )
     )
 
-Global / onLoad := {
+lazy val currentYear: String =
+  java.util.Calendar.getInstance().get(java.util.Calendar.YEAR).toString
+
+// sbt 2 applies bare settings to every subproject: these are for the root only.
+lazy val websiteSettings: Seq[Setting[?]] = Seq(
+  ScalaUnidoc / siteSubdirName := "",
+  addMappingsToSiteDir(
+    ScalaUnidoc / packageDoc / mappings,
+    ScalaUnidoc / siteSubdirName
+  ),
+  git.remoteRepo := "git@github.com:cheleb/zio-laminar-tapir.git",
+  ghpagesNoJekyll := true,
+  Compile / doc / scalacOptions ++= Seq(
+    "-siteroot",
+    (docs / mdocOut).value.getPath,
+    "-groups",
+    "-project-version",
+    sys.env.getOrElse("VERSION", version.value),
+    "-revision",
+    version.value,
+    "-project-footer",
+    s"Copyright (c) 2025-$currentYear, Olivier NOUGUIER",
+    "-social-links:github::https://github.com/cheleb/zio-laminar-tapir,twitter::https://twitter.com/oNouguier,linkedIn::https://www.linkedin.com/in/olivier-nouguier::linkedin-day.png::linkedin-night.png,bluesky::https://bsky.app/profile/onouguier.bsky.social::bluesky-day.svg::bluesky-night.jpg",
+    "-Ygenerate-inkuire",
+    "-skip-by-regex:demo\\..*",
+    "-skip-by-regex:facades\\..*",
+    "-snippet-compiler:compile"
+  )
+) ++ addCommandAlias("website", "docs/mdoc; makeSite")
+
+lazy val buildEnvSettings: Seq[Setting[?]] = Seq(Global / onLoad := {
 
   val buildEnvShPath = sys.env.get("BUILD_ENV_SH_PATH")
   buildEnvShPath.foreach { path =>
@@ -317,7 +373,7 @@ Global / onLoad := {
     val SCALA_VERSION = (exampleClient / scalaVersion).value
 
     val MAIN_JS_PATH =
-      exampleClient.base.getAbsoluteFile / "target" / s"scala-$SCALA_VERSION" / "client-fastopt/main.js"
+      (exampleClient / Compile / fastLinkJS / scalaJSLinkerOutputDirectory).value / "main.js"
 
     val NPM_DEV_PATH =
       root.base.getAbsoluteFile / "target" / "npm-dev-server-running.marker"
@@ -336,4 +392,4 @@ Global / onLoad := {
     )
   }
   (Global / onLoad).value
-}
+})

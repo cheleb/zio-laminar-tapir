@@ -1,6 +1,5 @@
 import sbt._
 import sbt.Keys._
-import org.portablescala.sbtplatformdeps.PlatformDepsPlugin.autoImport._
 
 object Dependencies {
   object Versions {
@@ -17,25 +16,25 @@ object Dependencies {
   /** Test dependencies (ZIO Test), cross-built for JVM and Scala.js. */
   val testingDependencies = Seq(
     libraryDependencies ++= Seq(
-      "dev.zio" %%% "zio-test" % Versions.zio % Test,
-      "dev.zio" %%% "zio-test-sbt" % Versions.zio % Test
+      "dev.zio" %% "zio-test" % Versions.zio % Test,
+      "dev.zio" %% "zio-test-sbt" % Versions.zio % Test
     ),
     testFrameworks += new TestFramework("zio.test.sbt.ZTestFramework")
   )
 
   val coreDependencies =
     libraryDependencies ++= Seq(
-      "com.softwaremill.sttp.tapir" %%% "tapir-sttp-client4" % Versions.tapir,
-      "com.softwaremill.sttp.tapir" %%% "tapir-json-zio" % Versions.tapir,
-      "com.softwaremill.sttp.client4" %%% "zio" % Versions.sttp
+      "com.softwaremill.sttp.tapir" %% "tapir-sttp-client4" % Versions.tapir,
+      "com.softwaremill.sttp.tapir" %% "tapir-json-zio" % Versions.tapir,
+      "com.softwaremill.sttp.client4" %% "zio" % Versions.sttp
     )
 
   val laminarDependencies =
     libraryDependencies ++= Seq(
-      "com.raquo" %%% "laminar" % Versions.laminar
+      "com.raquo" %% "laminar" % Versions.laminar
     )
   val exampleClientDependencies =
     libraryDependencies ++= Seq(
-      "io.github.nguyenyou" %%% "webawesome-laminar" % Versions.webawesome
+      "io.github.nguyenyou" %% "webawesome-laminar" % Versions.webawesome
     )
 }
